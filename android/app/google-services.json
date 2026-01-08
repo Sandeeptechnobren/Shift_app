@@ -1,0 +1,38 @@
+{
+  "project_info": {
+    "project_number": "999026734248",
+    "project_id": "fitnessx-29353",
+    "storage_bucket": "fitnessx-29353.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:999026734248:android:414475d9265cecc6f87e9d",
+        "android_client_info": {
+          "package_name": "com.build.walkclub"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "999026734248-mf90subqv6rf5ldtt2h5e9p4fhqonr82.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.build.walkclub",
+            "certificate_hash": "8bd7be2778dac55cf7c533c22d511083ed374e56"
+          }
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlan7Gn4Dbxw9kxacOsI7zYgpA7sdfOeI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+
+class WCounter extends StatefulWidget {
+  final double begin;
+  final double end;
+  final int precision;
+  final Curve curve;
+  final Duration duration;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final Locale? locale;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final TextScaler? textScaler;
+  final int? maxLines;
+  final String? semanticsLabel;
+  final String? separator;
+  final String prefix;
+  final String suffix;
+  final void Function(bool value) onEnd;
+
+  const WCounter({
+    super.key,
+    required this.begin,
+    required this.end,
+    this.precision = 0,
+    this.curve = Curves.linear,
+    this.duration = const Duration(seconds: 1),
+    this.style,
+    this.textAlign,
+    this.textDirection,
+    this.locale,
+    this.softWrap,
+    this.overflow,
+    this.textScaler,
+    this.maxLines,
+    this.semanticsLabel,
+    this.separator,
+    this.prefix = '',
+    this.suffix = '',
+    required this.onEnd,
+  });
+
+  @override
+  State<WCounter> createState() => _WCounterState();
+}
+
+class _WCounterState extends State<WCounter> with TickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  double? _latestBegin;
+  double? _latestEnd;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if(!mounted) return;
+    _controller = AnimationController(duration: widget.duration, vsync: this);
+    _latestBegin = widget.begin;
+    _latestEnd = widget.end;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    CurvedAnimation curvedAnimation =
+    CurvedAnimation(parent: _controller, curve: widget.curve);
+    _animation = Tween<double>(begin: widget.begin, end: widget.end)
+        .animate(curvedAnimation);
+
+    if (widget.begin != _latestBegin || widget.end != _latestEnd) {
+      _controller.reset();
+      widget.onEnd.call(widget.begin != _latestBegin || widget.end != _latestEnd);
+    }
+
+    _latestBegin = widget.begin;
+    _latestEnd = widget.end;
+    _controller.forward();
+
+    return _WCounterAnimatedText(
+      key: UniqueKey(),
+      animation: _animation,
+      precision: widget.precision,
+      style: widget.style,
+      textAlign: widget.textAlign,
+      textDirection: widget.textDirection,
+      locale: widget.locale,
+      softWrap: widget.softWrap,
+      overflow: widget.overflow,
+      textScaler: widget.textScaler,
+      maxLines: widget.maxLines,
+      semanticsLabel: widget.semanticsLabel,
+      separator: widget.separator,
+      prefix: widget.prefix,
+      suffix: widget.suffix,
+    );
+  }
+}
+
+class _WCounterAnimatedText extends AnimatedWidget {
+  final RegExp reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
+
+  final Animation<double> animation;
+  final int precision;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final Locale? locale;
+  final bool? softWrap;
+  final TextOverflow? overflow;
+  final TextScaler? textScaler;
+  final int? maxLines;
+  final String? semanticsLabel;
+  final String? separator;
+  final String? prefix;
+  final String? suffix;
+
+  _WCounterAnimatedText({
+    super.key,
+    required this.animation,
+    required this.precision,
+    this.style,
+    this.textAlign,
+    this.textDirection,
+    this.locale,
+    this.softWrap,
+    this.overflow,
+    this.textScaler,
+    this.maxLines,
+    this.semanticsLabel,
+    this.separator,
+    this.prefix,
+    this.suffix,
+  }) : super(listenable: animation);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    separator != null
+        ? '$prefix${animation
+            .value
+            .toStringAsFixed(precision)
+            .replaceAllMapped(
+            reg, (Match match) => '${match[1]}$separator')}$suffix'
+        : '$prefix${animation.value.toStringAsFixed(precision)}$suffix',
+    style: style,
+    textAlign: textAlign,
+    textDirection: textDirection,
+    locale: locale,
+    softWrap: softWrap,
+    overflow: overflow,
+    textScaler: textScaler,
+    maxLines: maxLines,
+    semanticsLabel: semanticsLabel,
+  );
+}
